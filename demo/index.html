@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TaxAI Quality Gate</title>
+  <style>
+    :root {
+      --bg: #f6f7f9; --panel: #fff; --line: #e3e6eb; --text: #17202c; --muted: #5d6b7e;
+      --accent: #0f6e6e; --ok: #1f8a4c; --warn: #b26a00; --block: #c0362c;
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f141b; --panel: #17202b; --line: #273444; --text: #e7edf4; --muted: #94a3b6;
+        --accent: #3fb8b0; --ok: #43c27a; --warn: #e0a23a; --block: #ef6b5f; color-scheme: dark;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    header, main, footer { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+    header { padding-top: 40px; }
+    .eyebrow { color: var(--accent); font-weight: 600; margin: 0 0 6px; }
+    h1 { margin: 0 0 10px; font-size: clamp(1.5rem, 3.2vw, 2.2rem); line-height: 1.2; }
+    .lede { color: var(--muted); max-width: 70ch; margin: 0; }
+    .flow { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 8px; padding: 0; list-style: none; font-size: .9rem; }
+    .flow li { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+    .flow li.here { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 16px; }
+    .tabs button { font: inherit; font-size: .92rem; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+    .tabs button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    .invoice { direction: rtl; text-align: right; }
+    .invoice dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+    .invoice dt { color: var(--muted); }
+    .invoice dd { margin: 0; font-variant-numeric: tabular-nums; }
+    .invoice dd.bad { color: var(--block); font-weight: 600; }
+    .note { color: var(--muted); font-size: .85rem; margin: 12px 0 0; }
+    .checks { list-style: none; margin: 0; padding: 0; }
+    .checks li { display: grid; grid-template-columns: 1.4em 1fr; gap: 6px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: .93rem; }
+    .checks .pass::before { content: "✓"; color: var(--ok); }
+    .checks .warn::before { content: "!"; color: var(--warn); font-weight: 700; }
+    .checks .block::before { content: "✕"; color: var(--block); font-weight: 700; }
+    .checks small { display: block; color: var(--muted); }
+    .decision { margin-top: 16px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .decision strong { font-size: 1.1rem; }
+    .decision.auto { border-color: var(--ok); color: var(--ok); }
+    .decision.review { border-color: var(--warn); color: var(--warn); }
+    .decision.blocked { border-color: var(--block); color: var(--block); }
+    .score { font-variant-numeric: tabular-nums; color: var(--text); }
+    footer { color: var(--muted); font-size: .85rem; padding: 24px 16px 40px; }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="eyebrow">TaxAI · interactive demo</p>
+    <h1>The model reads the invoice. Code decides whether to trust it.</h1>
+    <p class="lede">
+      After AI extraction, every invoice passes a deterministic quality gate before it can reach a VAT report.
+      Pick an example to see which checks fire and where the invoice is routed.
+    </p>
+    <ol class="flow" aria-label="Pipeline">
+      <li>Upload / Gmail intake</li><li>AI extraction (Router → Worker → Critic)</li><li>Normalization</li>
+      <li class="here">Quality gate</li><li>Review or persist</li><li>VAT report</li>
+    </ol>
+  </header>
+
+  <main>
+    <div class="tabs" id="tabs" role="group" aria-label="Example invoices"></div>
+    <div class="grid">
+      <section class="card">
+        <h2>Extracted fields</h2>
+        <div class="invoice" id="invoice"></div>
+        <p class="note" id="story"></p>
+      </section>
+      <section class="card">
+        <h2>Quality gate</h2>
+        <ul class="checks" id="checks"></ul>
+        <div class="decision" id="decision"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    All invoices, names and numbers are fictional. This page re-implements the gate's checks in plain JavaScript
+    for illustration; the production pipeline and its code are private.
+  </footer>
+
+  <script>
+    const VAT_RATE = 0.18; // Israeli VAT from 2025
+    const HARD_BLOCK = new Set(['inconsistent_totals', 'suspicious_vat', 'unknown_currency']);
+    const KNOWN_CURRENCIES = new Set(['ILS', 'USD', 'EUR']);
+
+    const INVOICES = [
+      { label: 'Clean invoice', story: 'Every field is present and the arithmetic adds up, so the invoice can be saved without a human in the loop.',
+        doc: { party: 'סטודיו דוגמה בע"מ', taxId: '000000018', number: 'INV-2041', date: '2026-02-14', subtotal: 1000, vat: 180, total: 1180, currency: 'ILS' } },
+      { label: 'Missing date', story: 'The model couldn\'t read the date from a crumpled receipt. Nothing is wrong with the amounts, so it goes to review instead of being blocked.',
+        doc: { party: 'קפה לדוגמה', taxId: '000000026', number: '7731', date: '', subtotal: 85, vat: 15.3, total: 100.3, currency: 'ILS' } },
+      { label: 'Totals don\'t add up', story: 'Subtotal plus VAT doesn\'t equal the total. A misread digit like this must never reach a tax report, so it\'s a hard block.',
+        doc: { party: 'ספק הדגמה', taxId: '000000034', number: 'A-118', date: '2026-01-03', subtotal: 2400, vat: 432, total: 2382, currency: 'ILS' } },
+      { label: 'Unusual VAT', story: 'The VAT amount is far from 18% of the subtotal. That usually means the model picked up the wrong line, so it\'s blocked until a person confirms.',
+        doc: { party: 'חנות דוגמה', taxId: '000000042', number: '55-19', date: '2026-03-21', subtotal: 500, vat: 40, total: 540, currency: 'ILS' } },
+      { label: 'Invalid business ID', story: 'The business ID fails its check digit. It might be a misread or a fake invoice, so a human has to look.',
+        doc: { party: 'מוסך הדגמה', taxId: '123456789', number: '9001', date: '2026-02-02', subtotal: 300, vat: 54, total: 354, currency: 'ILS' } },
+    ];
+
+    // Israeli business/ID numbers use a Luhn-style check digit.
+    function validIsraeliId(id) {
+      if (!/^\d{5,9}$/.test(id)) return false;
+      const digits = id.padStart(9, '0').split('').map(Number);
+      const sum = digits.reduce((acc, d, i) => { const v = d * (i % 2 ? 2 : 1); return acc + (v > 9 ? v - 9 : v); }, 0);
+      return sum % 10 === 0;
+    }
+
+    const CHECKS = [
+      { id: 'missing_party_name', title: 'Supplier name present', test: (d) => !!d.party.trim(), weight: 25 },
+      { id: 'missing_invoice_number', title: 'Invoice number present', test: (d) => !!d.number.trim(), weight: 10 },
+      { id: 'missing_invoice_date', title: 'Invoice date present', test: (d) => !!d.date, weight: 20 },
+      { id: 'invalid_tax_id', title: 'Business ID passes its check digit', test: (d) => validIsraeliId(d.taxId), weight: 15 },
+      { id: 'unknown_currency', title: 'Known currency', test: (d) => KNOWN_CURRENCIES.has(d.currency), weight: 30 },
+      { id: 'inconsistent_totals', title: 'Subtotal + VAT = total', test: (d) => Math.abs(d.subtotal + d.vat - d.total) <= 1, weight: 50,
+        detail: (d) => `${fmt(d.subtotal)} + ${fmt(d.vat)} = ${fmt(d.subtotal + d.vat)}, invoice says ${fmt(d.total)}` },
+      { id: 'suspicious_vat', title: 'VAT close to 18% of the subtotal', test: (d) => Math.abs(d.vat - d.subtotal * VAT_RATE) <= Math.max(1, d.subtotal * 0.02), weight: 30,
+        detail: (d) => `expected ≈ ${fmt(d.subtotal * VAT_RATE)}, found ${fmt(d.vat)}` },
+    ];
+
+    const fmt = (n) => `₪${Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+
+    function render(index) {
+      const { doc, story } = INVOICES[index];
+      const results = CHECKS.map((c) => ({ ...c, ok: c.test(doc) }));
+      const failed = results.filter((r) => !r.ok);
+      const bad = new Set(failed.map((f) => f.id));
+
+      const rows = [
+        ['ספק', doc.party || '—', 'missing_party_name'], ['ח.פ / ע.מ', doc.taxId, 'invalid_tax_id'],
+        ['מספר חשבונית', doc.number || '—', 'missing_invoice_number'], ['תאריך', doc.date || 'לא זוהה', 'missing_invoice_date'],
+        ['סכום לפני מע"מ', fmt(doc.subtotal), 'inconsistent_totals'], ['מע"מ', fmt(doc.vat), 'suspicious_vat'],
+        ['סה"כ', fmt(doc.total), 'inconsistent_totals'], ['מטבע', doc.currency, 'unknown_currency'],
+      ];
+      document.getElementById('invoice').innerHTML =
+        `<dl>${rows.map(([k, v, id]) => `<dt>${k}</dt><dd class="${bad.has(id) ? 'bad' : ''}">${v}</dd>`).join('')}</dl>`;
+      document.getElementById('story').textContent = story;
+
+      document.getElementById('checks').innerHTML = results.map((r) => {
+        const cls = r.ok ? 'pass' : HARD_BLOCK.has(r.id) ? 'block' : 'warn';
+        const extra = !r.ok && r.detail ? `<small>${r.detail(doc)}</small>` : !r.ok ? `<small>${r.id}</small>` : '';
+        return `<li class="${cls}"><span>${r.title}${extra}</span></li>`;
+      }).join('');
+
+      const score = Math.max(0, 100 - failed.reduce((s, f) => s + f.weight, 0));
+      const decision = failed.some((f) => HARD_BLOCK.has(f.id)) ? ['blocked', 'Blocked: needs a human fix']
+        : failed.length ? ['review', 'Sent to review'] : ['auto', 'Auto-approved'];
+      const el = document.getElementById('decision');
+      el.className = `decision ${decision[0]}`;
+      el.innerHTML = `<strong>${decision[1]}</strong><span class="score">confidence ${score}/100</span>`;
+
+      document.querySelectorAll('#tabs button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+    }
+
+    const tabs = document.getElementById('tabs');
+    INVOICES.forEach((inv, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = inv.label;
+      b.addEventListener('click', () => render(i));
+      tabs.appendChild(b);
+    });
+    render(0);
+  </script>
+</body>
+</html>

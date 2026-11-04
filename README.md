@@ -10,7 +10,7 @@ This repository holds the full source: the Next.js web app and API, the AI extra
 
 ![Demo: an invoice whose totals don't add up is blocked by the quality gate](docs/demo-blocked.jpg)
 
-**Try it:** download [`demo/index.html`](demo/index.html) and open it in a browser. Five fictional invoices show when an invoice is auto-approved, sent to review or blocked.
+**Try it:** [open the live demo](https://shachafemanoel.github.io/taxai-portfolio/demo/), or download [`demo/index.html`](demo/index.html) and open it in a browser. Five fictional invoices show when an invoice is auto-approved, sent to review or blocked.
 
 ## The problem
 

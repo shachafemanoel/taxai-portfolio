@@ -1,0 +1,119 @@
+# local agent worktrees (nested git checkouts, not repo content)
+/.claude/worktrees/
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+/.venv/
+/.venv-gemma/
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+firebase-debug.log*
+firestore-debug.log*
+
+# local env files
+.env*.local
+.env
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# prisma
+/prisma/*.db
+/prisma/*.db-journal
+node_modules/@prisma/client
+
+# queue / redis local artifacts
+dump.rdb
+appendonly.aof
+*.rdb
+
+# npm cache
+.npm-cache/
+
+# macOS (all subdirectories)
+**/.DS_Store
+
+# TypeScript incremental build cache
+tsconfig.tsbuildinfo
+
+# Temp dirs
+tmp/
+temp/
+
+# Xcode build artifacts
+DerivedData/
+*.xcuserstate
+*.xcbuilddata
+
+# Build logs
+*.log
+
+# Python services
+**/.venv/
+**/__pycache__/
+*.py[cod]
+
+# One-off outputs — use archive/ intentionally instead
+scratch/
+*.diff
+*.patch
+
+# Codex/Claude artifact dumps (regenerable)
+artifacts/
+tmp/
+
+# VEGA iOS — secrets and Xcode build artifacts
+VEGA/VEGA/Resources/GoogleService-Info.plist
+VEGA/build/
+VEGA/.derived-data-log*
+VEGA/**/xcuserdata/
+VEGA/**/*.xccheckout
+VEGA/.swiftpm/
+VEGA/**/.swiftpm/
+
+# local secrets and backups
+.env.backup
+.env.*.backup
+firebase-config.json
+service-account*.json
+
+# AI tools and local agent state
+.agents/
+.claude/
+.codex/
+.cursor/
+.gemini/
+.jules/
+.config/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+skills-lock.json
+
+# Xcode crash logs / attachments
+*.ips
+xcattachments/
+tmp/

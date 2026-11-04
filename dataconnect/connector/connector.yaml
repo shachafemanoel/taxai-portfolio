@@ -1,0 +1,5 @@
+connectorId: "taxai-connector"
+generate:
+  javascriptSdk:
+    outputDir: "../../src/lib/dataconnect/sdk"
+    package: "@taxai/dataconnect"

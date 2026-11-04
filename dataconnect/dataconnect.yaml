@@ -1,0 +1,11 @@
+specVersion: "v1alpha"
+serviceId: "taxai"
+location: "us-central1"
+schema:
+  source: "./schema"
+  datasource:
+    postgresql:
+      database: "taxai"
+      cloudSql:
+        instanceId: "taxai-db"
+connectorDirs: ["./connector"]

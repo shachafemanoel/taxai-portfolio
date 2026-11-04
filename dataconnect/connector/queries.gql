@@ -1,0 +1,37 @@
+query GetUserSettings($uid: String!) @auth(level: USER) {
+  userSettings(key: { userUid: $uid }) {
+    googleRefreshToken
+    googleAccessToken
+    googleAuthorizedScopes
+  }
+}
+
+query ListInvoicesByUser($uid: String!) @auth(level: USER) {
+  invoices(where: { userUid: { eq: $uid } }) {
+    id
+    amount
+    vat
+    totalAmount
+    date
+    senderName
+    senderEmail
+    taxId
+    category
+    paymentStatus
+    createdAt
+  }
+}
+
+query ListExpensesByUser($uid: String!) @auth(level: USER) {
+  expenses(where: { userUid: { eq: $uid } }) {
+    id
+    amount
+    vat
+    totalAmount
+    date
+    description
+    supplierTaxId
+    category
+    createdAt
+  }
+}

@@ -2,7 +2,9 @@
 
 TaxAI collects invoices from email and uploads, extracts their fields with an LLM, checks the result with deterministic rules, and organizes it into bimonthly VAT reporting. It's built for Israeli freelancers and small businesses, in Hebrew and RTL, with a web app and a native iOS app on one API.
 
-The application code is private. This repository is a case study with an interactive demo of the part that makes AI extraction safe to rely on: **the quality gate**.
+This repository holds the full source: the Next.js web app and API, the AI extraction pipeline, the native iOS app (`VEGA/`) and a Python accounting-agent service. It also includes an interactive demo of the part that makes AI extraction safe to rely on: **the quality gate** ([`src/lib/invoice-processing/extraction-quality-gate.ts`](src/lib/invoice-processing/extraction-quality-gate.ts)).
+
+**Live app:** [shachaf--taxai-1d1b4.us-east4.hosted.app](https://shachaf--taxai-1d1b4.us-east4.hosted.app)
 
 ![Demo: an invoice whose totals don't add up is blocked by the quality gate](docs/demo-blocked.jpg)
 
@@ -23,7 +25,7 @@ flowchart LR
     Orch --> AI["AI extraction<br/>Router → Worker → Critic<br/>(Genkit · Gemini, schema output)"]
     AI --> Norm["Normalization<br/>Israeli layouts · amounts · dates"]
     Norm --> Gate{"Quality gate<br/>(deterministic)"}
-    Gate -- pass --> DB[(PostgreSQL · Prisma)]
+    Gate -- pass --> DB[(Firestore)]
     Gate -- issues --> Review[Review queue]
     Gate -- hard block --> Fix[Needs a human fix]
     DB --> VAT[Bimonthly VAT report<br/>accountant export]
@@ -32,9 +34,9 @@ flowchart LR
 | | |
 |---|---|
 | **Clients** | Next.js 15 web app (PWA) and a native iOS app (SwiftUI, SwiftData, Swift 6) |
-| **Backend** | 177 API routes · Prisma/PostgreSQL behind a data-source abstraction · Firebase Auth shared by web and iOS · deployed on Firebase App Hosting |
+| **Backend** | 177 API routes · Firestore through the Firebase Admin SDK, with client access locked down by security rules · Firebase Auth shared by web and iOS · deployed on Firebase App Hosting |
 | **AI** | Genkit with Gemini for multi-step document extraction with structured output |
-| **Quality** | 74 test files covering extraction, Israeli financial lines, the quality gate, redaction and the accountant export |
+| **Quality** | 74 TypeScript test files covering extraction, Israeli financial lines, the quality gate, redaction and the accountant export, plus 29 Swift test files for the iOS app |
 | **Built** | March–July 2026, about 420 commits |
 
 ## Engineering decisions
@@ -62,6 +64,43 @@ flowchart LR
 
 The demo is an illustration: its scoring weights are simplified, and it doesn't call a model. All names and numbers are fictional.
 
+## What's in this repo
+
+```
+src/app/                  Next.js App Router: pages and 177 API routes
+src/lib/invoice-processing/  Scan orchestrator, extraction, normalization, quality gate, redaction
+src/agents/               Genkit document-analysis agents (Router → Worker → Critic)
+src/lib/vat/              Bimonthly VAT calculation and deduction rules
+VEGA/                     SwiftUI iOS app (XcodeGen project) and its tests
+services/accounting-agent/  Python FastAPI service for read-only accounting proposals
+contracts/                API contract shared by web and iOS
+firestore.rules           Security rules: accounting data is server-only
+docs/                     Runtime and local-first architecture notes (older notes in docs/archive)
+demo/                     Single-file quality-gate demo with fictional invoices
+```
+
+[`SYSTEM_DESIGN.md`](SYSTEM_DESIGN.md) covers the data flows and invariants.
+
+## Run it locally
+
+Requires Node.js 20+ and a Gemini API key for extraction. Firebase runs on local emulators.
+
+```bash
+npm ci
+cp .env.example .env              # fill in GEMINI_API_KEY; emulator defaults are in the file
+npm run dev:firebase              # Auth, Firestore and Storage emulators (separate terminal)
+npm run dev                       # http://localhost:3001
+```
+
+```bash
+npm run typecheck
+npm run test:invoice-processing
+npm run test:control-plane
+```
+
+**iOS:** `cd VEGA && xcodegen generate`, then build the `VEGA` scheme in Xcode or with
+`xcodebuild -project VEGA/VEGA.xcodeproj -scheme VEGA -sdk iphonesimulator build CODE_SIGNING_ALLOWED=NO`.
+
 ## My role
 
 I designed and built TaxAI end to end: the product, the extraction pipeline, the API, the web app and the iOS client. I used AI coding agents (Claude Code, Cursor) under my specs and review. About 310 of the ~420 commits are my own.
@@ -70,4 +109,6 @@ I designed and built TaxAI end to end: the product, the extraction pipeline, the
 
 Extraction accuracy hasn't been benchmarked on a labelled invoice set yet. That's the next measurement: synthetic labelled invoices, field-level accuracy, and duplicate and unreadable-document cases. TaxAI organizes documents and VAT figures. It doesn't give tax or legal advice.
 
-**Rights:** all rights reserved. This is a portfolio case study, and no license is granted for the private application.
+**Rights:** all rights reserved. The source is published for portfolio review, and no open-source license is granted.
+
+The repository was published as a clean snapshot of the production codebase. The development history stays private. No credentials are committed: configuration comes from environment variables (see `.env.example`).

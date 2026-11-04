@@ -1,0 +1,78 @@
+{
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Auto-invoice",
+        "supportEmail": "shachaf@auto-invoice.ai"
+      }
+    }
+  },
+  "dataconnect": {
+    "source": "dataconnect"
+  },
+  "firestore": {
+    "database": "(default)",
+    "location": "europe-west3",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "emulators": {
+    "firestore": {
+      "port": 8080
+    },
+    "storage": {
+      "port": 9199
+    },
+    "auth": {
+      "port": 9099
+    },
+    "functions": {
+      "port": 5001
+    },
+    "ui": {
+      "enabled": true,
+      "port": 4000
+    },
+    "dataconnect": {
+      "dataDir": "dataconnect/.dataconnect/pgliteData"
+    }
+  },
+  "apphosting": [
+    {
+      "backendId": "shachaf",
+      "rootDir": "/",
+      "ignore": [
+        "node_modules",
+        ".git",
+        ".agents",
+        ".claude",
+        ".config",
+        ".configstore",
+        ".cursor",
+        ".jules",
+        ".vscode",
+        ".next",
+        ".npm-cache",
+        ".venv",
+        ".venv-*",
+        ".venv-gemma",
+        "coverage",
+        "dist",
+        "build",
+        ".env",
+        ".env.*",
+        ".env.local",
+        ".env*.local",
+        "VEGA",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "functions",
+        "dataconnect/.dataconnect"
+      ],
+      "alwaysDeployFromSource": true
+    }
+  ]
+}

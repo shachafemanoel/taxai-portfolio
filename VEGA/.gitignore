@@ -1,0 +1,20 @@
+# Firebase — never commit real credentials
+VEGA/Resources/GoogleService-Info.plist
+
+# Xcode build artifacts
+build/
+DerivedData/
+*.xcuserstate
+*.xccheckout
+xcuserdata/
+
+# SPM caches
+.build/
+.swiftpm/
+
+# macOS
+.DS_Store
+
+# Log files
+*.log
+

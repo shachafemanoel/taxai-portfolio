@@ -1,0 +1,42 @@
+type User @table(key: "uid") {
+  uid: String! @default(expr: "auth.uid")
+  email: String! @unique
+  name: String
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+type UserSettings @table(key: "user") {
+  user: User! @unique
+  googleRefreshToken: String
+  googleAccessToken: String
+  googleAuthorizedScopes: [String!]
+  updatedAt: Timestamp! @default(expr: "request.time")
+}
+
+type Invoice @table {
+  id: UUID! @default(expr: "uuidV4()")
+  user: User!
+  amount: Float!
+  vat: Float!
+  totalAmount: Float!
+  date: Timestamp!
+  senderName: String!
+  senderEmail: String
+  taxId: String
+  category: String
+  paymentStatus: String! @default(value: "pending")
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+type Expense @table {
+  id: UUID! @default(expr: "uuidV4()")
+  user: User!
+  amount: Float!
+  vat: Float!
+  totalAmount: Float!
+  date: Timestamp!
+  description: String!
+  supplierTaxId: String
+  category: String
+  createdAt: Timestamp! @default(expr: "request.time")
+}

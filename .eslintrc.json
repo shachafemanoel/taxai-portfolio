@@ -1,0 +1,8 @@
+{
+  "extends": "next/core-web-vitals",
+  "ignorePatterns": [
+    "src/dataconnect-generated/**",
+    "src/dataconnect-generated/react/**",
+    "src/dataconnect-admin-generated/**"
+  ]
+}

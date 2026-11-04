@@ -1,0 +1,192 @@
+# Firebase App Hosting — Next.js at repo root (backendId: shachaf in firebase.json).
+# Secrets are created via: npm run apphosting:push-secrets
+# Then grant access: npx -y firebase-tools@latest apphosting:secrets:grantaccess ...
+
+runConfig:
+  cpu: 2
+  memoryMiB: 2048
+  minInstances: 1
+  maxInstances: 100
+  concurrency: 40
+
+env:
+  # Build stability: Next's type/lint phase can exceed Node's default heap in App Hosting builders.
+  - variable: NODE_OPTIONS
+    value: "--max-old-space-size=4096"
+    availability:
+      - BUILD
+
+  # Auth.js / NextAuth
+  - variable: AUTH_SECRET
+    secret: apphosting-auth-secret
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: AUTH_GOOGLE_ID
+    secret: apphosting-auth-google-id
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: AUTH_GOOGLE_SECRET
+    secret: apphosting-auth-google-secret
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_APP_URL
+    secret: apphosting-app-url
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: AUTH_URL
+    secret: apphosting-app-url
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXTAUTH_URL
+    secret: apphosting-app-url
+    availability:
+      - BUILD
+      - RUNTIME
+
+  # AI
+  - variable: OPENAI_API_KEY
+    secret: apphosting-openai-api-key
+    availability:
+      - RUNTIME
+  - variable: GEMINI_API_KEY
+    secret: apphosting-gemini-api-key
+    availability:
+      - RUNTIME
+  - variable: GOOGLE_AI_API_KEY
+    secret: apphosting-gemini-api-key
+    availability:
+      - RUNTIME
+  - variable: INVOICE_DATA_EXTRACTION_API_KEY
+    secret: apphosting-invoice-ide-api-key
+    availability:
+      - RUNTIME
+  - variable: INVOICE_DATA_EXTRACTION_BASE_URL
+    value: "https://api.invoicedataextraction.com/v1"
+    availability:
+      - RUNTIME
+  - variable: INVOICE_DATA_EXTRACTION_POLL_INTERVAL_MS
+    value: "5000"
+    availability:
+      - RUNTIME
+  - variable: INVOICE_EXTRACTION_PROVIDER
+    value: "genkit"
+    availability:
+      - RUNTIME
+  - variable: INVOICE_PROCESSING_OCR_PROVIDER
+    value: "gemini"
+    availability:
+      - RUNTIME
+  - variable: GEMINI_VISION_MODEL
+    value: "gemini-2.5-flash"
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: GEMINI_FLASH_MODEL
+    value: "gemini-2.5-flash"
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: GEMINI_PRO_MODEL
+    value: "gemini-2.5-pro"
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: GEMINI_EMBEDDING_MODEL
+    value: "gemini-embedding-001"
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: GEMMA_MODEL_ID
+    value: "google/gemma-2-2b-it"
+    availability:
+      - RUNTIME
+
+  # Cron
+  - variable: CRON_SECRET
+    secret: apphosting-cron-secret
+    availability:
+      - RUNTIME
+
+  - variable: NEXT_PUBLIC_FIREBASE_FUNCTIONS_REGION
+    value: us-central1
+    availability:
+      - BUILD
+      - RUNTIME
+
+  # Firebase Web SDK
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    secret: apphosting-web-api-key
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_APP_ID
+    secret: apphosting-web-app-id
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    secret: apphosting-web-auth-domain
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    secret: apphosting-firebase-project-id
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+    secret: apphosting-web-storage-bucket
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+    secret: apphosting-web-messaging-sender-id
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID
+    secret: apphosting-web-measurement-id
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_DATABASE_URL
+    secret: apphosting-firebase-database-url
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIRESTORE_DATABASE_ID
+    value: "(default)"
+    availability:
+      - BUILD
+      - RUNTIME
+
+  # Firebase Admin
+  - variable: FIREBASE_PROJECT_ID
+    secret: apphosting-firebase-project-id
+    availability:
+      - RUNTIME
+  - variable: FIREBASE_DATABASE_URL
+    secret: apphosting-firebase-database-url
+    availability:
+      - RUNTIME
+  - variable: FIREBASE_STORAGE_BUCKET
+    secret: apphosting-web-storage-bucket
+    availability:
+      - RUNTIME
+  - variable: FIREBASE_CLIENT_EMAIL
+    secret: apphosting-firebase-client-email
+    availability:
+      - RUNTIME
+  - variable: FIREBASE_PRIVATE_KEY
+    secret: apphosting-firebase-private-key
+    availability:
+      - RUNTIME
+  - variable: FIRESTORE_DATABASE_ID
+    value: "(default)"
+    availability:
+      - RUNTIME

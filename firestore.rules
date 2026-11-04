@@ -1,0 +1,97 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: Firebase Auth uid
+    // Fields: id, name, email, image, source, updatedAt. Contains PII,
+    // so reads and writes are owner-only.
+    //
+    // User subcollections (Admin-SDK-only — see below):
+    //   invoices, expenses, scanJobs, taxSessions, bankTransactions,
+    //   regularSenders, supplierDocHints, receiptBatches, chatSessions,
+    //   automationRuns, dataRepairIssues, meta and nested items/messages.
+    //   settings/ (sub-docs): automationPreferences, vatDeductionConfig, pushTokens
+    //
+    // Top-level collections (server admin SDK only, client access denied):
+    //   reportShares/{token} — share tokens are read server-side; client rule: deny all.
+    //
+    // Server Admin SDK access (all backend/mobile API routes and cron jobs)
+    // always bypasses Security Rules — this document only governs requests
+    // made through a Firebase client SDK (Web/iOS/Android) or the equivalent
+    // REST/gRPC calls made with a user ID token.
+    //
+    // Accounting/automation subcollections under users/{uid} are DENY-ALL for
+    // client SDK access (read and write): VEGA never imports the Firestore
+    // client SDK, this project has no web UI, and there is no other
+    // legitimate client-SDK reader or writer of this data. All accounting
+    // mutations — approval, VAT/session status, extracted-field edits,
+    // duplicate flags, tombstones, soft-delete, Gmail import watermarks —
+    // must go through validated backend API routes so deterministic
+    // validation and audit trails cannot be bypassed.
+    // ===============================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function hasOnlyUserProfileFields() {
+      return request.resource.data.keys().hasOnly([
+        'id',
+        'name',
+        'email',
+        'image',
+        'source',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function isOptionalString(field, maxSize) {
+      return !(field in request.resource.data) ||
+        request.resource.data[field] == null ||
+        (request.resource.data[field] is string &&
+          request.resource.data[field].size() <= maxSize);
+    }
+
+    function validUserProfile(userId) {
+      return hasOnlyUserProfileFields() &&
+        (!('id' in request.resource.data) || request.resource.data.id == userId) &&
+        isOptionalString('name', 120) &&
+        isOptionalString('email', 320) &&
+        isOptionalString('image', 2048) &&
+        isOptionalString('source', 40) &&
+        (!('createdAt' in request.resource.data) || request.resource.data.createdAt is timestamp) &&
+        (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp);
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && validUserProfile(userId);
+      allow delete: if false;
+
+      // Accounting/automation subcollections: Admin-SDK-only. See the
+      // "Assumed Data Model" note above for why deny-all is correct here —
+      // this is not owner-scoped access control, it is a hard boundary that
+      // forces every mutation (and read) through backend validation.
+      match /{document=**} {
+        allow read, write: if false;
+      }
+    }
+
+    match /reportShares/{token} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

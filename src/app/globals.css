@@ -1,0 +1,311 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─────────────────────────────────────────────
+   DESIGN SYSTEM: מאזן — The Golden Ledger
+   Warm Precision Noir for Israeli AI Tax SaaS
+   ───────────────────────────────────────────── */
+
+:root {
+  /* Fonts */
+  --font-heebo: 'Heebo';
+  --font-noto-serif-hebrew: 'Noto Serif Hebrew';
+  --font-ibm-plex-mono: 'IBM Plex Mono';
+  --font-body: 'Heebo', 'Arial Hebrew', sans-serif;
+  --font-display: 'Noto Serif Hebrew', 'David', serif;
+  --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+
+  /* Core palette — warm obsidian + amber-gold */
+  --background: 222 50% 3.5%;       /* #070C16 warm near-black */
+  --foreground: 210 20% 93%;        /* #EBF0F5 warm near-white */
+
+  --card: 220 44% 5.5%;             /* #0B1220 elevated dark surface */
+  --card-foreground: 210 20% 93%;
+
+  --popover: 222 44% 6%;
+  --popover-foreground: 210 20% 93%;
+
+  --primary: 43 82% 48%;            /* #D49413 amber-gold */
+  --primary-foreground: 222 50% 8%; /* dark on gold */
+
+  --secondary: 220 35% 10%;
+  --secondary-foreground: 210 20% 75%;
+
+  --muted: 220 35% 10%;
+  --muted-foreground: 215 18% 44%;
+
+  --accent: 43 45% 11%;             /* subtle gold-tinted surface */
+  --accent-foreground: 43 82% 68%;  /* gold text */
+
+  --destructive: 0 68% 52%;
+  --destructive-foreground: 0 0% 98%;
+
+  --border: 220 30% 13%;
+  --input: 220 35% 10%;
+  --ring: 43 82% 48%;               /* gold focus ring */
+
+  --radius: 0.75rem;
+
+  /* Custom tokens */
+  --gold: #D4970F;
+  --gold-light: #F0C040;
+  --gold-dim: rgba(212, 151, 15, 0.12);
+  --gold-glow: 0 0 24px rgba(212, 151, 15, 0.25);
+  --surface-1: #0B1220;
+  --surface-2: #111827;
+  --surface-hover: #162033;
+  --income: #22C55E;
+  --expense: #F87171;
+  --tax: #60A5FA;
+}
+
+/* ─── Base Styles ─── */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  direction: rtl;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-body);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ─── Background: Subtle Gold Dot Grid ─── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(212, 160, 23, 0.13) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* ─── Background: Warm Radial Glow at Top ─── */
+body::after {
+  content: '';
+  position: fixed;
+  top: -20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80vw;
+  height: 60vh;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(212, 151, 15, 0.07) 0%,
+    rgba(212, 151, 15, 0.03) 40%,
+    transparent 70%
+  );
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* All content should be above the background effects */
+#__next, main, header, footer, aside, section, nav {
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── Typography ─── */
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+.font-mono, code, .stat-value, .financial-number {
+  font-family: var(--font-mono);
+}
+
+/* ─── Scrollbar ─── */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 151, 15, 0.25);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 151, 15, 0.45);
+}
+
+/* ─── Utility Classes ─── */
+
+@layer utilities {
+  /* Glass surface — warm gold-tinted */
+  .glass {
+    background: rgba(11, 18, 32, 0.75);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(212, 151, 15, 0.12);
+  }
+
+  .glass-hover {
+    background: rgba(11, 18, 32, 0.75);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(212, 151, 15, 0.12);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .glass-hover:hover {
+    border-color: rgba(212, 151, 15, 0.28);
+    box-shadow: 0 0 24px rgba(212, 151, 15, 0.08);
+  }
+
+  /* Gold accent border */
+  .border-gold {
+    border-color: rgba(212, 151, 15, 0.3);
+  }
+  .border-gold-dim {
+    border-color: rgba(212, 151, 15, 0.12);
+  }
+
+  /* Gold glow effect */
+  .glow-gold {
+    box-shadow: 0 0 24px rgba(212, 151, 15, 0.2);
+  }
+  .glow-gold-sm {
+    box-shadow: 0 0 12px rgba(212, 151, 15, 0.18);
+  }
+
+  /* Financial numbers — monospace + no layout shift */
+  .stat-value {
+    font-family: var(--font-mono);
+    font-feature-settings: "tnum" 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Hide scrollbar but allow scroll */
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Pulsing AI dot */
+  .ai-pulse {
+    animation: ai-pulse-anim 2s ease-in-out infinite;
+  }
+  @keyframes ai-pulse-anim {
+    0%, 100% { opacity: 1; box-shadow: 0 0 6px rgba(212, 151, 15, 0.6); }
+    50% { opacity: 0.7; box-shadow: 0 0 14px rgba(212, 151, 15, 0.9); }
+  }
+
+  /* Tab gold underline */
+  .tab-active-indicator {
+    position: absolute;
+    bottom: -2px;
+    right: 50%;
+    transform: translateX(50%);
+    width: 60%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #D4970F, transparent);
+    border-radius: 999px;
+  }
+
+  /* Nav tab gold underline — shorter, fixed width */
+  .nav-underline {
+    background: linear-gradient(90deg, transparent, #D4970F, transparent);
+    border-radius: 999px;
+  }
+
+  /* Section fade-in */
+  .fade-in-up {
+    animation: fade-in-up 0.45s ease forwards;
+  }
+  @keyframes fade-in-up {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Gold gradient text */
+  .text-gold-gradient {
+    background: linear-gradient(135deg, #D4970F 0%, #F0C040 50%, #D4970F 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Income / expense colored left-border cards */
+  .card-income {
+    border-right: 3px solid rgba(34, 197, 94, 0.6);
+  }
+  .card-expense {
+    border-right: 3px solid rgba(248, 113, 113, 0.6);
+  }
+  .card-tax {
+    border-right: 3px solid rgba(96, 165, 250, 0.6);
+  }
+  .card-gold {
+    border-right: 3px solid rgba(212, 151, 15, 0.6);
+  }
+}
+
+/* ─── Maazen Typing Animation ─── */
+
+@keyframes maazen-typing {
+  0%, 100% { opacity: 0.3; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-2px); }
+}
+
+/* ─── shadcn Component Overrides ─── */
+
+/* Cards: warm dark glass */
+.card {
+  background: var(--surface-1) !important;
+  border-color: rgba(212, 151, 15, 0.1) !important;
+}
+
+/* Buttons */
+.btn-gold {
+  background: linear-gradient(135deg, #D4970F, #C88A0A);
+  color: #070C16;
+  font-weight: 700;
+  font-family: var(--font-body);
+  transition: filter 0.2s ease, transform 0.1s ease;
+}
+.btn-gold:hover {
+  filter: brightness(1.1);
+}
+.btn-gold:active {
+  transform: scale(0.98);
+}
+
+/* Input fields */
+input, textarea, select {
+  font-family: var(--font-body);
+}
+
+/* ─── RTL Overrides ─── */
+
+[dir="rtl"] .flex-row {
+  direction: rtl;
+}
+
+/* Ensure LTR for currency amounts */
+.currency-ltr {
+  direction: ltr;
+  unicode-bidi: embed;
+  display: inline-block;
+}

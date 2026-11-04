@@ -1,0 +1,115 @@
+mutation UpsertUserSettings(
+  $uid: String!
+  $googleRefreshToken: String
+  $googleAccessToken: String
+  $googleAuthorizedScopes: [String!]
+) @auth(level: USER) {
+  userSettings_upsert(data: {
+    userUid: $uid
+    googleRefreshToken: $googleRefreshToken
+    googleAccessToken: $googleAccessToken
+    googleAuthorizedScopes: $googleAuthorizedScopes
+  })
+}
+
+mutation UpsertUser($uid: String!, $email: String!, $name: String) @auth(level: USER) {
+  user_upsert(data: {
+    uid: $uid
+    email: $email
+    name: $name
+  })
+}
+
+mutation CreateInvoice(
+  $uid: String!
+  $amount: Float!
+  $vat: Float!
+  $totalAmount: Float!
+  $date: Timestamp!
+  $senderName: String!
+  $senderEmail: String
+  $taxId: String
+  $category: String
+  $paymentStatus: String!
+) @auth(level: USER) {
+  invoice_insert(data: {
+    userUid: $uid
+    amount: $amount
+    vat: $vat
+    totalAmount: $totalAmount
+    date: $date
+    senderName: $senderName
+    senderEmail: $senderEmail
+    taxId: $taxId
+    category: $category
+    paymentStatus: $paymentStatus
+  })
+}
+
+mutation CreateExpense(
+  $uid: String!
+  $amount: Float!
+  $vat: Float!
+  $totalAmount: Float!
+  $date: Timestamp!
+  $description: String!
+  $supplierTaxId: String
+  $category: String
+) @auth(level: USER) {
+  expense_insert(data: {
+    userUid: $uid
+    amount: $amount
+    vat: $vat
+    totalAmount: $totalAmount
+    date: $date
+    description: $description
+    supplierTaxId: $supplierTaxId
+    category: $category
+  })
+}
+
+mutation UpdateInvoice(
+  $id: UUID!
+  $amount: Float
+  $vat: Float
+  $totalAmount: Float
+  $date: Timestamp
+  $senderName: String
+  $senderEmail: String
+  $taxId: String
+  $category: String
+  $paymentStatus: String
+) @auth(level: USER) {
+  invoice_update(id: $id, data: {
+    amount: $amount
+    vat: $vat
+    totalAmount: $totalAmount
+    date: $date
+    senderName: $senderName
+    senderEmail: $senderEmail
+    taxId: $taxId
+    category: $category
+    paymentStatus: $paymentStatus
+  })
+}
+
+mutation UpdateExpense(
+  $id: UUID!
+  $amount: Float
+  $vat: Float
+  $totalAmount: Float
+  $date: Timestamp
+  $description: String
+  $supplierTaxId: String
+  $category: String
+) @auth(level: USER) {
+  expense_update(id: $id, data: {
+    amount: $amount
+    vat: $vat
+    totalAmount: $totalAmount
+    date: $date
+    description: $description
+    supplierTaxId: $supplierTaxId
+    category: $category
+  })
+}

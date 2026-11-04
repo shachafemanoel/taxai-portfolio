@@ -1,0 +1,160 @@
+name: VEGA
+
+configs:
+  Debug: debug
+  Debug-LocalFirst: debug
+  Release: release
+
+schemes:
+  VEGA:
+    build:
+      targets:
+        VEGA: all
+    run:
+      config: Debug
+      # iOS 27 beta device + Xcode 26.4 can't attach LLDB. Run without the
+      # debugger so on-device "Run" installs + launches. Re-enable (or delete)
+      # once Xcode is upgraded to match the device OS.
+      debugEnabled: false
+    test:
+      config: Debug
+      targets:
+        - VEGATests
+    profile:
+      config: Release
+    archive:
+      config: Release
+  VEGA-LocalFirst:
+    build:
+      targets:
+        VEGA: all
+    run:
+      config: Debug-LocalFirst
+      debugEnabled: false
+    test:
+      config: Debug-LocalFirst
+      targets:
+        - VEGATests
+    profile:
+      config: Release
+    archive:
+      config: Release
+
+options:
+  bundleIdPrefix: com.autoinvoice
+  deploymentTarget:
+    iOS: "26.0"
+  xcodeVersion: "16.0"
+  generateEmptyDirectories: true
+  indentWidth: 4
+  tabWidth: 4
+
+packages:
+  FirebaseSDK:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: "11.0.0"
+  GoogleSignIn:
+    url: https://github.com/google/GoogleSignIn-iOS
+    from: "8.0.0"
+  SwiftLog:
+    url: https://github.com/apple/swift-log
+    from: "1.6.0"
+  SwiftCollections:
+    url: https://github.com/apple/swift-collections
+    from: "1.1.0"
+
+targets:
+  VEGA:
+    type: application
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: VEGA
+        excludes:
+          - "**/*.md"
+    resources:
+      - path: VEGA/DesignSystem/Localizable.xcstrings
+      - path: VEGA/Resources/GoogleService-Info.plist
+    info:
+      path: VEGA/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: VEGA
+        CFBundleName: VEGA
+        CFBundleVersion: "1"
+        CFBundleShortVersionString: "1.0"
+        UILaunchScreen:
+          UIColorName: ""
+        UIRequiresFullScreen: false
+        NSCameraUsageDescription: "לסריקת חשבוניות וקבלות"
+        NSPhotoLibraryUsageDescription: "לבחירת תמונות לסריקה"
+        NSSpeechRecognitionUsageDescription: "להכתבה קולית בעוזר"
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.autoinvoice.vega.refresh
+          - com.autoinvoice.vega.uploadQueue
+        API_BASE_URL: "https://shachaf--taxai-1d1b4.us-east4.hosted.app"
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations: {}
+        ITSAppUsesNonExemptEncryption: false
+        FirebaseAppDelegateProxyEnabled: false
+    entitlements:
+      path: VEGA/Resources/VEGA.entitlements
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.autoinvoice.vega
+        DEVELOPMENT_TEAM: Z3XLCBKN9K
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: Apple Development
+        ENABLE_PREVIEWS: "YES"
+        DEBUG_INFORMATION_FORMAT: dwarf
+      configs:
+        Debug:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DEBUG"
+        Debug-LocalFirst:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DEBUG LOCAL_FIRST_MVP"
+    dependencies:
+      - package: FirebaseSDK
+        product: FirebaseAuth
+      - package: FirebaseSDK
+        product: FirebaseCrashlytics
+      - package: GoogleSignIn
+        product: GoogleSignIn
+      - package: GoogleSignIn
+        product: GoogleSignInSwift
+      - package: SwiftLog
+        product: Logging
+      - package: SwiftCollections
+        product: OrderedCollections
+
+  VEGATests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - VEGATests
+    dependencies:
+      - target: VEGA
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.autoinvoice.vega.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+  VEGAUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - VEGAUITests
+    dependencies:
+      - target: VEGA
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.autoinvoice.vega.uitests
+        GENERATE_INFOPLIST_FILE: YES

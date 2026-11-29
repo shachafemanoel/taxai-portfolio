@@ -62,14 +62,14 @@ struct FallbackRuleBasedExtractionProviderTests {
     func basicHebrewInvoice() async throws {
         let text = """
         חשבונית מס מספר 12345
-        מס' עוסק: 513999904
+        מס' עוסק: 000000034
         לפני מע"מ: 1,000
         מע"מ 18%: 180
         סה"כ לתשלום: 1,180
         """
         let provider = FallbackRuleBasedExtractionProvider()
         let result = try await provider.extractFields(from: text, fileContext: .unknown)
-        #expect(result.supplierTaxId == "513999904")
+        #expect(result.supplierTaxId == "000000034")
         #expect(result.invoiceNumber == "12345")
         #expect(result.totalAmountMinor ?? 0 > 0)
     }

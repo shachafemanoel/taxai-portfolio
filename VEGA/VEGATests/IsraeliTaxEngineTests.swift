@@ -151,7 +151,7 @@ struct IsraeliVATEngineTests {
 
 @Suite("ReceiptValidator")
 struct ReceiptValidatorTests {
-    private let validTaxId = "513999904"   // passes the Israeli check-digit
+    private let validTaxId = "000000034"   // synthetic, passes the Israeli check-digit
 
     @Test("Consistent invoice with valid fields passes")
     func valid() {
@@ -204,8 +204,8 @@ struct ReceiptValidatorTests {
 
     @Test("Israeli ID check-digit validation")
     func checkDigit() {
-        #expect(ReceiptValidator.isValidIsraeliID("513999904"))
-        #expect(!ReceiptValidator.isValidIsraeliID("513999903"))
+        #expect(ReceiptValidator.isValidIsraeliID("000000034"))
+        #expect(!ReceiptValidator.isValidIsraeliID("000000035"))
         #expect(!ReceiptValidator.isValidIsraeliID("12345"))
     }
 }

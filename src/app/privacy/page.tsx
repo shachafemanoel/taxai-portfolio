@@ -105,8 +105,8 @@ export default function PrivacyPage() {
           <h2 className="text-2xl font-semibold mb-4 text-primary">8. Contact</h2>
           <p className="text-slate-300">
             For any privacy-related questions, contact us at:{" "}
-            <a href="mailto:shachaf331@gmail.com" className="text-primary hover:text-gold-light underline transition-colors">
-              shachaf331@gmail.com
+            <a href="mailto:privacy@example.com" className="text-primary hover:text-gold-light underline transition-colors">
+              privacy@example.com
             </a>
           </p>
         </section>

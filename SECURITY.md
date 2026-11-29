@@ -5,7 +5,7 @@
 Please don't open a public issue for a security problem. Report it privately instead:
 
 - through GitHub's **Report a vulnerability** button on the Security tab of this repository, or
-- by email to shachaf331@gmail.com.
+- by email to security@example.com.
 
 Include what's affected (files, routes or screens), how to reproduce it and the impact you expect. You'll get a reply within a few business days.
 

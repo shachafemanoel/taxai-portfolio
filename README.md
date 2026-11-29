@@ -30,7 +30,7 @@ flowchart LR
     Gate -- pass --> DB[(Firestore)]
     Gate -- issues --> Review[Review queue]
     Gate -- hard block --> Fix[Needs a human fix]
-    DB --> VAT[Bimonthly VAT report<br/>accountant export]
+    DB --> VAT[Bimonthly VAT report<br/>report export]
 ```
 
 | | |
@@ -38,7 +38,7 @@ flowchart LR
 | **Clients** | Next.js 15 web app (PWA) and a native iOS app (SwiftUI, SwiftData, Swift 6) |
 | **Backend** | 177 API routes · Firestore through the Firebase Admin SDK, with client access locked down by security rules · Firebase Auth shared by web and iOS · deployed on Firebase App Hosting |
 | **AI** | Genkit with Gemini for multi-step document extraction with structured output |
-| **Quality** | 74 TypeScript test files covering extraction, Israeli financial lines, the quality gate, redaction and the accountant export, plus 29 Swift test files for the iOS app |
+| **Quality** | 74 TypeScript test files covering extraction, Israeli financial lines, the quality gate, redaction and the export tooling, plus 29 Swift test files for the iOS app |
 | **Built** | March–July 2026, about 420 commits |
 
 ## Engineering decisions

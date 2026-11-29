@@ -4,7 +4,7 @@ import Testing
 
 @Suite("DocumentExtractionValidator")
 struct DocumentExtractionValidatorTests {
-    private let validTaxId = "513999904"
+    private let validTaxId = "000000034"
     private let jan10 = Calendar.gregorian.date(from: DateComponents(year: 2026, month: 1, day: 10))!
     private let future = Calendar.gregorian.date(byAdding: .day, value: 30, to: .now)!
 

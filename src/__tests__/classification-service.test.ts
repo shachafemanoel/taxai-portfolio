@@ -12,7 +12,7 @@ import { WOLT_PAYMENT_REPORT_TEXT } from './fixtures/wolt-payment-report.js';
 
 const FREELANCER_PROFILE: BusinessProfile = {
   userId: 'user-1',
-  taxId: '515887156',
+  taxId: '000000018',
   businessNameHe: 'עסק לדוגמה',
   businessNameEn: 'Example Business',
   defaultReportingMode: 'bimonthly',
@@ -33,7 +33,7 @@ test('rule 1 — payment report takes priority over taxId match', async () => {
     pdfText: WOLT_PAYMENT_REPORT_TEXT,
     businessProfile: FREELANCER_PROFILE,
     extractedFields: {
-      issuerTaxId: '515887156', // would be income_invoice if rule 2 ran first
+      issuerTaxId: '000000018', // would be income_invoice if rule 2 ran first
     },
   });
 
@@ -45,7 +45,7 @@ test('rule 2 — income invoice: issuer taxId matches business owner', async () 
     pdfText: WOLT_INCOME_INVOICE_TEXT,
     businessProfile: FREELANCER_PROFILE,
     extractedFields: {
-      issuerTaxId: '515887156',   // matches FREELANCER_PROFILE.taxId
+      issuerTaxId: '000000018',   // matches FREELANCER_PROFILE.taxId
       receiverTaxId: '123456782',
     },
   });
@@ -60,7 +60,7 @@ test('rule 2 — expense invoice: receiver taxId matches business owner', async 
     businessProfile: FREELANCER_PROFILE,
     extractedFields: {
       issuerTaxId: '123456782',
-      receiverTaxId: '515887156', // matches FREELANCER_PROFILE.taxId
+      receiverTaxId: '000000018', // matches FREELANCER_PROFILE.taxId
     },
   });
 

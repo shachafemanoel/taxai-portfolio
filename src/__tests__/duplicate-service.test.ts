@@ -18,7 +18,7 @@ const makeDoc = (overrides: Partial<DocumentRecord> = {}): DocumentRecord => ({
   issuerTaxId: '123456782',
   documentNumber: 'INV-001',
   issuedAt: '2026-01-15',
-  total: 620.83,
+  total: 1170.00,
   confidence: 0.9,
   duplicateStatus: 'unique',
   extractionSource: 'gemini',
@@ -78,11 +78,11 @@ test('strategy 3 — detects duplicate by issuer tax ID + document number', asyn
 });
 
 test('strategy 4 — possible duplicate by document number + date + total', async () => {
-  const existingDoc = makeDoc({ id: 'doc-a', documentNumber: 'INV-001', issuedAt: '2026-01-15', total: 620.83 });
+  const existingDoc = makeDoc({ id: 'doc-a', documentNumber: 'INV-001', issuedAt: '2026-01-15', total: 1170.00 });
   const repo = makeRepo({ listDocuments: async () => [existingDoc] });
 
   const result = await checkDuplicate(
-    { userId: 'user-1', fileHash: 'another-new-hash', documentNumber: 'INV-001', issuedAt: '2026-01-15', total: 620.83 },
+    { userId: 'user-1', fileHash: 'another-new-hash', documentNumber: 'INV-001', issuedAt: '2026-01-15', total: 1170.00 },
     repo,
   );
 

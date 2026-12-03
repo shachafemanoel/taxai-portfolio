@@ -3,7 +3,7 @@
     "providers": {
       "googleSignIn": {
         "oAuthBrandDisplayName": "Auto-invoice",
-        "supportEmail": "shachaf@auto-invoice.ai"
+        "supportEmail": "support@example.com"
       }
     }
   },

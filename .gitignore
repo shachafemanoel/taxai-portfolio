@@ -29,9 +29,12 @@ yarn-error.log*
 firebase-debug.log*
 firestore-debug.log*
 
-# local env files
-.env*.local
+# local env files (keep only committed examples)
 .env
+.env.*
+!.env.example
+!.env.*.example
+.env*.local
 
 # vercel
 .vercel
@@ -117,3 +120,39 @@ skills-lock.json
 *.ips
 xcattachments/
 tmp/
+
+# Privacy / security policy (hardening, 2026-12)
+*.key
+*.p12
+*.pfx
+*.p8
+*.cer
+*.jks
+*.keystore
+*.mobileprovision
+id_rsa*
+id_ed25519*
+secrets/
+secrets.json
+credentials*.json
+token.json
+serviceAccount*.json
+*-adminsdk-*.json
+google-services.json
+GoogleService-Info*.plist
+Secrets.xcconfig
+Config.xcconfig
+*.tfstate
+*.tfstate.*
+*.tfvars
+.firebase/
+*.bak
+*.orig
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.sql.gz
+*.dump
+venv/
+env/
